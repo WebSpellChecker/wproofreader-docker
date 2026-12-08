@@ -198,6 +198,7 @@ Alternatively, these parameters can be changed on the container running by passi
 - `WPR_WEB_PORT`
 - `WPR_VIRTUAL_DIR`
 - `WPR_LICENSE_TICKET_ID`
+- `WPR_LICENSE`
 
 For example:
 
@@ -230,6 +231,25 @@ https://localhost:443/wscservice/api?cmd=status
 ```
 
 Learn more how to [set environment variables in Docker container](https://docs.docker.com/engine/reference/commandline/run/#set-environment-variables--e---env---env-file).
+
+### Pre-activated license
+
+From version 6.22.0.0 on, a container can start with a pre-activated license instead of activating. It spends no activation attempts, so any number of containers can start with the same value.
+
+Get the value on the release page in the WProofreader [release portal](https://docs.wproofreader.com/admin-panel/release-portal), and pass it as `WPR_LICENSE` when the container starts:
+
+```bash
+docker run -d -p 80:8080 --env WPR_LICENSE=<the value from the portal> local/wsc_app:x.x.x
+```
+
+To keep the value out of your shell history, put it in an env file and pass it with `--env-file wproofreader.env`. Write it there exactly as given, without quotes: `WPR_LICENSE=<the value from the portal>`.
+
+- The value works only with the release it was issued for. After an update, get a new value.
+- It works until the end of the license term. After a renewal, get a new value and restart the containers.
+- `WPR_LICENSE_TICKET_ID` and proxy settings are not needed: the container does not activate and does not contact the license server.
+- Activation and deactivation are refused while `WPR_LICENSE` is set.
+
+Keep the value secret: it cannot be withdrawn. Keep the env file out of git, or pass the value from a Kubernetes `Secret`.
 
 ## Verify work
 
@@ -350,6 +370,15 @@ Notes:
     environment:
       - WPR_LICENSE_TICKET_ID=<your License ID>
    ```
+
+   From version 6.22.0.0 on, you can pass a pre-activated license as `WPR_LICENSE` instead, either the same way or from an env file that stays out of git:
+
+   ```yaml
+    env_file:
+      - wproofreader.env
+   ```
+
+   See [Pre-activated license](#pre-activated-license).
 
 2. This deploys WProofreader Server over HTTP. To use HTTPS, change the following sections to:
 

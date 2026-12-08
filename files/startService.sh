@@ -21,10 +21,17 @@ fi
 # activate a license automatically
 LicenseFile="${WPR_WSC_SERVICE_FILES_PATH}/license/license.xml"
 
+# A pre-activated license in WPR_LICENSE (WProofreader Server 6.22.0.0 and later) needs no
+# activation: the server reads it itself, wins over license.xml and refuses to activate while it
+# is set, so activating here would only print that refusal on every start. Blank counts as unset,
+# as it does for the server. Never print the value: it is a working license.
+#
 # An unactivated license.xml is empty rather than absent: AppServer creates it on its first load
 # so that the inode the license is bound to exists. Test for content, not for existence, or a
 # container started once without a ticket would never activate again.
-if [ ! -s "${LicenseFile}" ]; then
+if [ -n "$(printf '%s' "${WPR_LICENSE}" | tr -d '[:space:]')" ]; then
+   echo "$(date '+%m/%d/%y:%H:%M:%S.%3N')   The license is set by WPR_LICENSE, so license activation is skipped."
+elif [ ! -s "${LicenseFile}" ]; then
    ./AppServerX -activateLicense ${WPR_LICENSE_TICKET_ID} -y
 fi
 
