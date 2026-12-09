@@ -21,7 +21,7 @@ fi
 # activate a license automatically
 LicenseFile="${WPR_WSC_SERVICE_FILES_PATH}/license/license.xml"
 
-# A pre-activated license in WPR_LICENSE (WProofreader Server 6.22.0.0 and later) needs no
+# An activated license in WPR_LICENSE (WProofreader Server 6.22.0.0 and later) needs no
 # activation: the server reads it itself, wins over license.xml and refuses to activate while it
 # is set, so activating here would only print that refusal on every start. Blank counts as unset,
 # as it does for the server. Never print the value: it is a working license.
