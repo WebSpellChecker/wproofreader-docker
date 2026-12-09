@@ -55,7 +55,7 @@ The general procedure is as follows:
 
    English language and autocomplete models are available for en_US (American English), en_GB (British English), en_CA (Canadian English) and en_AU (Australian English).  German – for de_DE (Germany), Spanish – for es_ES (Spain).
 
-   - Activate license. The ticket can be passed at build time:
+   - License. The recommended way needs nothing here: pass an [activated license](#activated-license) when the container starts, and the image needs no ticket at all. Otherwise, the ticket can be passed at build time:
 
    ```bash
    ARG WPR_LICENSE_TICKET_ID=*****************
@@ -197,6 +197,7 @@ Alternatively, these parameters can be changed on the container running by passi
 - `WPR_PROTOCOL`
 - `WPR_WEB_PORT`
 - `WPR_VIRTUAL_DIR`
+- `WPR_LICENSE`
 - `WPR_LICENSE_TICKET_ID`
 
 For example:
@@ -206,7 +207,7 @@ docker run -d -p 443:8443 \
   --env WPR_PROTOCOL=1 \
   --env WPR_WEB_PORT=443 \
   --env WPR_VIRTUAL_DIR=wscservice \
-  --env WPR_LICENSE_TICKET_ID=******************* \
+  --env WPR_LICENSE=<the activated license> \
   local/wsc_app:x.x.x
 ```
 
@@ -215,9 +216,14 @@ where:
 - `--env WPR_PROTOCOL=1` start a container on HTTPS protocol
 - `--env WPR_WEB_PORT=443` configure `443` port to be an external port of a container
 - `--env WPR_VIRTUAL_DIR=wscservice` start a container with `wscservice` as virtual directory. Use `/` or empty string for root path.
-- `--env WPR_LICENSE_TICKET_ID=*****************` activate license on container start with `*****************` license ticket id
+- `--env WPR_LICENSE=<the activated license>` start a container with an [activated license](#activated-license)
 
-To keep the license ticket and proxy password out of your shell history, put them in an env file and pass it with `--env-file wproofreader.env`. Keep that file out of git.
+The license can be passed in either of two ways:
+
+- `WPR_LICENSE`, an [activated license](#activated-license). **This is the recommended way**: the container does not activate, spends no activation attempts, and needs no license ticket.
+- `WPR_LICENSE_TICKET_ID`, the license ticket id, for example `--env WPR_LICENSE_TICKET_ID=*****************`. Each new container activates the license on start and spends an activation attempt.
+
+To keep the license and proxy password out of your shell history, put them in an env file and pass it with `--env-file wproofreader.env`. Keep that file out of git.
 
 Additional parameters:
 
@@ -230,6 +236,25 @@ https://localhost:443/wscservice/api?cmd=status
 ```
 
 Learn more how to [set environment variables in Docker container](https://docs.docker.com/engine/reference/commandline/run/#set-environment-variables--e---env---env-file).
+
+### Activated license
+
+This is the recommended way to start a container: with an activated license, the license itself, already activated, in place of the License ID that the container activates on start. It is not tied to a machine and spends no activation attempts, so any number of containers can start with the same value. No license ticket is needed with it: do not pass `WPR_LICENSE_TICKET_ID`. If it is passed as well, the activated license wins.
+
+Get the value on the release page in the WProofreader [release portal](https://docs.wproofreader.com/admin-panel/release-portal), and pass it as `WPR_LICENSE` when the container starts:
+
+```bash
+docker run -d -p 80:8080 --env WPR_LICENSE=<the value from the portal> local/wsc_app:x.x.x
+```
+
+To keep the value out of your shell history, put it in an env file and pass it with `--env-file wproofreader.env`. Write it there exactly as given, without quotes: `WPR_LICENSE=<the value from the portal>`.
+
+- The value works only with the release it was issued for. After an update, get a new value.
+- It works until the end of the license term. After a renewal, get a new value and restart the containers.
+- Proxy settings are not needed either: the container does not activate and does not contact the license server.
+- Activation and deactivation are refused while `WPR_LICENSE` is set.
+
+Keep the value secret: it cannot be withdrawn. Keep the env file out of git, or pass the value from a Kubernetes `Secret`.
 
 ## Verify work
 
@@ -344,7 +369,16 @@ services:
 
 Notes:
 
-1. If you have a license key, pass it as an environment variable. The server is activated automatically on startup:
+1. Pass the license in either of two ways. The recommended way is an activated license as `WPR_LICENSE`. No License ID is needed with it:
+
+   ```yaml
+    environment:
+      - WPR_LICENSE=<the activated license>
+   ```
+
+   To keep the value out of `docker-compose.yml` and git, put that line into an env file instead and list the file under `env_file`. See [Activated license](#activated-license).
+
+   Or pass the License ID. The server is activated automatically on startup:
 
    ```yaml
     environment:
