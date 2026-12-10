@@ -1,18 +1,15 @@
-FROM docker.io/redhat/ubi9 AS wpr_dependencies
+FROM docker.io/redhat/ubi10 AS wpr_dependencies
 
 USER root
 
 RUN yum update -y --skip-broken && \
-    yum module enable nginx:1.24 -y && \
     yum install -y nginx \
-        java-17-openjdk-headless \
+        java-21-openjdk-headless \
         perl \
         openssl && \
-    yum remove -y webkit2gtk3-jsc \
-        python-setuptools \
-        python-urllib3 \
-        python-idna \
-        python-requests && \
+    yum remove -y python3-urllib3 \
+        python3-idna \
+        python3-requests && \
     yum clean all && rm -rf /var/cache/yum && \
     rm -rf /etc/nginx/conf.d/default.conf /usr/share/nginx/html/* && \
     rm -rf /var/log/nginx/* && \

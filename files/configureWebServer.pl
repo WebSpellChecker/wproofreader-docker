@@ -47,8 +47,9 @@ sub configureNginxConfig
 		# Disable access log
 		replaceFileContent('access_log .*;', 'access_log off;', $nginxMainConf);
 		
-		# Remove default server from main log
-		replaceFileContent('    server {\n(?:.*\n){15}    }', '', $nginxMainConf);
+		# Remove the default server from the main config. Its length differs between NGINX packages
+		# (15 lines inside on RHEL 9, 7 on RHEL 10), so match up to its closing brace.
+		replaceFileContent('(?ms)^    server \{\n.*?^    \}\n', '', $nginxMainConf);
 		
 		# Remove default nginx user from config
 		replaceFileContent('user\ [a-z0-9\-\_\.]+;\n', '', $nginxMainConf);
