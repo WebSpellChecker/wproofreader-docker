@@ -1,6 +1,8 @@
 # WebSpellChecker/WProofreader Docker
 
-This repository provides Docker configurations to build a WebSpellChecker/WProofreader Server image using [Ubuntu Server 24.04](https://hub.docker.com/_/ubuntu) or [Red Hat Universal Base Image 9](https://hub.docker.com/r/redhat/ubi9). Use `Dockerfile` for Ubuntu or `Dockerfile.redhat` for Red Hat.
+This repository provides Docker configurations to build a WebSpellChecker/WProofreader Server image using [Ubuntu Server 24.04](https://hub.docker.com/_/ubuntu) or [Red Hat Universal Base Image 10](https://hub.docker.com/r/redhat/ubi10). Use `Dockerfile` for Ubuntu or `Dockerfile.redhat` for Red Hat.
+
+**NOTE!** On amd64, the Red Hat image needs a CPU with the x86-64-v3 feature level (AVX2), like RHEL 10 itself: Intel Haswell (2013) or later, or AMD Excavator (2015) or later. On a virtual machine, the hypervisor must also pass these features to the guest, which a generic CPU type such as `kvm64` does not. Without them, the container stops at start with `Fatal glibc error: CPU does not support x86-64-v3`. To check a host, run `grep -c avx2 /proc/cpuinfo`: `0` means the Red Hat image will not start there, so use the Ubuntu `Dockerfile` instead.
 
 Additionally, `Dockerfile.ubuntu-prebuilt` leverages a prebuilt Docker image with WProofreader Server pre-installed on Ubuntu, available on Docker Hub since v5.30.0. This public [Docker image with WebSpellChecker/WProofreader Server](https://hub.docker.com/r/webspellchecker/wproofreader) includes pre-configured languages and settings, and can be used for both evaluation and production with necessary modifications to fit your specific requirements.
 
@@ -102,7 +104,7 @@ The general procedure is as follows:
    where:
 
    - `-t` assign a tag name `local/wsc_app:x.x.x`, where `x.x.x` is a package version.
-   - `<Dockerfile_name>` a Dockerfile name, e.g. `Dockerfile`, `DockerfileCentOS` or `DockerfileRedHat`
+   - `<Dockerfile_name>` a Dockerfile name, e.g. `Dockerfile` or `Dockerfile.redhat`
    - `<path_to_Dockerfile_directory>` the path to the Dockerfile directory, not to the Dockerfile itself. If the Dockerfile is in the same directory, e.g. `/wproofreader-docker/`, you can use `.` instead of the path.
 
    Also, if you don't want to modify the `Dockerfile` you can provide any installation parameter via CLI through the `--build-arg` flag. For example:
