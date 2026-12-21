@@ -100,7 +100,8 @@ Run all commands in this guide from the `examples/admin-panel` directory.
    | `APPSERVER_DB_PASSWORD` | Password WProofreader Server uses for `cloud_service`. |
 
    Set `WPR_LICENSE` or `LICENSE_TICKET_ID`. If both are set, `WPR_LICENSE`
-   takes precedence.
+   takes precedence. With `WPR_LICENSE`, set `WPROOFREADER_VERSION` to the release
+   the license was issued for.
 
    Choose strong, unique database passwords before the first start. MySQL uses
    these values when it creates the data volume and does not automatically
@@ -251,7 +252,9 @@ Confirm that `backup.sql` exists and is not empty before continuing.
 
 Then:
 
-1. Update `WPROOFREADER_VERSION` or `ADMIN_PANEL_VERSION` in `.env`.
+1. Update `WPROOFREADER_VERSION` or `ADMIN_PANEL_VERSION` in `.env`. If you use an
+   activated license and change `WPROOFREADER_VERSION`, get a new one for the new
+   release and update `WPR_LICENSE` as well.
 2. Download the new images and recreate the services:
 
    ```bash

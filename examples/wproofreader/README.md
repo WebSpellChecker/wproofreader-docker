@@ -62,7 +62,8 @@ Run all commands in this guide from the `examples/wproofreader` directory.
    | `APPSERVER_DB_PASSWORD` | Password WProofreader uses for `cloud_service`. |
 
    Set `WPR_LICENSE` or `LICENSE_TICKET_ID`. If both are set, `WPR_LICENSE`
-   takes precedence.
+   takes precedence. With `WPR_LICENSE`, set `WPROOFREADER_VERSION` to the release
+   the license was issued for.
 
    Choose strong, unique passwords and keep `.env` private. MySQL and db-manager
    apply them to the database accounts; changing a value later requires the
@@ -124,7 +125,8 @@ docker compose exec mysql \
 ```
 
 Confirm that `backup.sql` is not empty. Then update `WPROOFREADER_VERSION` in
-`.env` and run:
+`.env`. If you use an activated license, get a new one for the new release and
+update `WPR_LICENSE` as well. Then run:
 
 ```bash
 docker compose pull

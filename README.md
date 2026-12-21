@@ -219,8 +219,8 @@ where:
 
 Choose one of the following license options.
 
-- `WPR_LICENSE` **(recommended)** — Use an [activated license](#activated-license) without consuming activation attempts.
-- `WPR_LICENSE_TICKET_ID` — Activate the license on container startup. Each new container consumes one activation attempt.
+- `WPR_LICENSE` **(recommended)**: use an [activated license](#activated-license) without consuming activation attempts.
+- `WPR_LICENSE_TICKET_ID`: activate the license on container startup. Each new container consumes one activation attempt.
 
 To keep credentials out of your shell history, you can use `--env-file wproofreader.env`. Keep the file out of Git.
 
@@ -242,6 +242,7 @@ Get the activated license for your release from the WProofreader [release portal
 
 An activated license can be used across multiple hosts and containers running the same release. No License ID, license server connection or proxy settings are required.
 
+- Use the image tag of the release the license was issued for, not `latest`. A server of any other release rejects the license.
 - `WPR_LICENSE` takes precedence over `WPR_LICENSE_TICKET_ID` and disables license activation.
 - When you upgrade the server or renew your license, get a new value from the release portal and recreate the containers with the updated value.
 
@@ -399,7 +400,7 @@ Finally, the full configuration with an activated license, custom dictionaries a
 ```yaml
 services:
   wproofreader:
-    image: webspellchecker/wproofreader:latest
+    image: webspellchecker/wproofreader:x.x.x.x
     container_name: wproofreader-server
     ports:
       - "443:8443"
