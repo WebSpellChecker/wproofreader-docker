@@ -21,11 +21,8 @@ fi
 # activate a license automatically
 LicenseFile="${WPR_WSC_SERVICE_FILES_PATH}/license/license.xml"
 
-# An unactivated license.xml is empty rather than absent: AppServer creates it on its first load
-# so that the inode the license is bound to exists. Test for content, not for existence, or a
-# container started once without a ticket would never activate again.
-#
-# WPR_LICENSE that is blank or only empty quotes counts as unset, as it does for AppServer.
+# Skip activation if WPR_LICENSE is set or a license is already stored.
+# An unactivated license file is empty, so check its size (-s), not that it exists.
 if [ -n "$(printf '%s' "${WPR_LICENSE:-}" | tr -d "\"'[:space:]")" ]; then
     echo "$(date '+%m/%d/%y:%H:%M:%S.%3N')   License activation skipped because WPR_LICENSE is set."
 elif [ ! -s "${LicenseFile}" ]; then
