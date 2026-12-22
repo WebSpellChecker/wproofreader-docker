@@ -57,7 +57,7 @@ The general procedure is as follows:
 
    English language and autocomplete models are available for en_US (American English), en_GB (British English), en_CA (Canadian English) and en_AU (Australian English).  German – for de_DE (Germany), Spanish – for es_ES (Spain).
 
-   - Activate license. The ticket can be passed at build time:
+   - If you use an [activated license](#activated-license), leave `WPR_LICENSE_TICKET_ID` unset. Otherwise, you can specify a License ID at build time.
 
    ```bash
    ARG WPR_LICENSE_TICKET_ID=*****************
@@ -199,6 +199,7 @@ Alternatively, these parameters can be changed on the container running by passi
 - `WPR_PROTOCOL`
 - `WPR_WEB_PORT`
 - `WPR_VIRTUAL_DIR`
+- `WPR_LICENSE`
 - `WPR_LICENSE_TICKET_ID`
 
 For example:
@@ -208,7 +209,7 @@ docker run -d -p 443:8443 \
   --env WPR_PROTOCOL=1 \
   --env WPR_WEB_PORT=443 \
   --env WPR_VIRTUAL_DIR=wscservice \
-  --env WPR_LICENSE_TICKET_ID=******************* \
+  --env WPR_LICENSE=******************* \
   local/wsc_app:x.x.x
 ```
 
@@ -217,9 +218,13 @@ where:
 - `--env WPR_PROTOCOL=1` start a container on HTTPS protocol
 - `--env WPR_WEB_PORT=443` configure `443` port to be an external port of a container
 - `--env WPR_VIRTUAL_DIR=wscservice` start a container with `wscservice` as virtual directory. Use `/` or empty string for root path.
-- `--env WPR_LICENSE_TICKET_ID=*****************` activate license on container start with `*****************` license ticket id
 
-To keep the license ticket and proxy password out of your shell history, put them in an env file and pass it with `--env-file wproofreader.env`. Keep that file out of git.
+Choose one of the following license options.
+
+- `WPR_LICENSE` **(recommended)**: use an [activated license](#activated-license) without consuming activation attempts.
+- `WPR_LICENSE_TICKET_ID`: activate the license on container startup. Each new container consumes one activation attempt.
+
+To keep credentials out of your shell history, you can use `--env-file wproofreader.env`. Keep the file out of Git.
 
 Additional parameters:
 
@@ -233,9 +238,21 @@ https://localhost:443/wscservice/api?cmd=status
 
 Learn more how to [set environment variables in Docker container](https://docs.docker.com/engine/reference/commandline/run/#set-environment-variables--e---env---env-file).
 
+### Activated license
+
+Get the activated license for your release from the WProofreader [release portal](https://docs.wproofreader.com/admin-panel/release-portal) and pass it as `WPR_LICENSE` at container startup.
+
+An activated license can be used across multiple hosts and containers running the same release. No License ID, license server connection or proxy settings are required.
+
+- Use the image tag of the release the license was issued for, not `latest`. A server of any other release rejects the license.
+- `WPR_LICENSE` takes precedence over `WPR_LICENSE_TICKET_ID` and disables license activation.
+- When you upgrade the server or renew your license, get a new value from the release portal and recreate the containers with the updated value.
+
+Keep the activated license secret. It cannot be revoked.
+
 ## Verify work
 
-After the successful launch of a container with the app (and the license activation), you can verify the version `ver` and `status` using the commands below from the browser or using `curl` in the terminal:
+Once the container starts, use the following commands to check the server version (`ver`) and license status (`status`).
 
 - Version: <http://localhost/wscservice/api?cmd=ver>
 
@@ -346,12 +363,14 @@ services:
 
 Notes:
 
-1. If you have a license key, pass it as an environment variable. The server is activated automatically on startup:
+1. We recommend using an [activated license](#activated-license).
 
    ```yaml
     environment:
-      - WPR_LICENSE_TICKET_ID=<your License ID>
+      - WPR_LICENSE=<your activated license>
    ```
+
+   Alternatively, use `WPR_LICENSE_TICKET_ID=<your License ID>` to activate the license on startup.
 
 2. This deploys WProofreader Server over HTTP. To use HTTPS, change the following sections to:
 
@@ -378,12 +397,12 @@ Notes:
       - /home/user/dictionaries:/dictionaries
    ```
 
-Finally, the whole config with activation, custom dictionaries and HTTPS would look like this:
+Finally, the full configuration with an activated license, custom dictionaries and HTTPS would look like this:
 
 ```yaml
 services:
   wproofreader:
-    image: webspellchecker/wproofreader:latest
+    image: webspellchecker/wproofreader:x.x.x.x
     container_name: wproofreader-server
     ports:
       - "443:8443"
@@ -391,7 +410,7 @@ services:
       - WPR_PROTOCOL=1
       - WPR_WEB_PORT=443
       - WPR_VIRTUAL_DIR=wscservice
-      - WPR_LICENSE_TICKET_ID=ABCD1234
+      - WPR_LICENSE=<your activated license>
     volumes:
       - /home/user/certificate:/certificate
       - /home/user/dictionaries:/dictionaries
@@ -419,7 +438,7 @@ To start:
 ```bash
 cd examples/wproofreader
 cp .env.example .env
-# edit .env: license ticket and two database passwords
+# edit .env: WPR_LICENSE or LICENSE_TICKET_ID and two database passwords
 docker compose config --quiet
 docker compose up -d
 ```
@@ -444,14 +463,14 @@ examples/admin-panel/
 └── README.md           # setup and operations guide
 ```
 
-Keep these files together. `.env.example` is committed and documents the settings. Your own `.env`, created next to it, holds the license ticket, the Admin-panel encryption key and the database passwords; it is ignored by Git through the `.gitignore` in the same directory.
+Keep these files together. `.env.example` is committed and documents the settings. Your own `.env`, created next to it, holds the activated license or License ID, the Admin-panel encryption key and the database passwords; it is ignored by Git through the `.gitignore` in the same directory.
 
 To start:
 
 ```bash
 cd examples/admin-panel
 cp .env.example .env
-# edit .env: license ticket, APP_KEY, four passwords
+# edit .env: WPR_LICENSE or LICENSE_TICKET_ID, APP_KEY, four passwords
 # optional: check the file before starting
 docker compose config --quiet
 docker compose up -d

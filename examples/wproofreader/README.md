@@ -37,7 +37,7 @@ and starts WProofreader only after provisioning succeeds.
 Make sure the host has:
 
 - Docker Engine 24 or newer with the Compose plugin.
-- A valid WProofreader license ticket.
+- An [activated license](../../README.md#activated-license) (recommended) or a License ID.
 - Enough memory for WProofreader Server. See the
   [hardware requirements](https://docs.wproofreader.com/deployment/installation-requirements/hardware-requirements).
 - Port `8080` free on the loopback interface, unless you change it in `.env`.
@@ -52,13 +52,18 @@ Run all commands in this guide from the `examples/wproofreader` directory.
    cp .env.example .env
    ```
 
-2. Set these required values in `.env`:
+2. Set the license and database passwords in `.env`.
 
    | Variable | Purpose |
    | --- | --- |
-   | `LICENSE_TICKET_ID` | Activates WProofreader Server. |
+   | `WPR_LICENSE` | Activated license for this release (recommended). |
+   | `LICENSE_TICKET_ID` | License ID for activation on startup. |
    | `MYSQL_ROOT_PASSWORD` | Lets db-manager create and migrate the database. |
    | `APPSERVER_DB_PASSWORD` | Password WProofreader uses for `cloud_service`. |
+
+   Set `WPR_LICENSE` or `LICENSE_TICKET_ID`. If both are set, `WPR_LICENSE`
+   takes precedence. With `WPR_LICENSE`, set `WPROOFREADER_VERSION` to the release
+   the license was issued for.
 
    Choose strong, unique passwords and keep `.env` private. MySQL and db-manager
    apply them to the database accounts; changing a value later requires the
@@ -120,7 +125,8 @@ docker compose exec mysql \
 ```
 
 Confirm that `backup.sql` is not empty. Then update `WPROOFREADER_VERSION` in
-`.env` and run:
+`.env`. If you use an activated license, get a new one for the new release and
+update `WPR_LICENSE` as well. Then run:
 
 ```bash
 docker compose pull
@@ -156,13 +162,16 @@ causes are incorrect database passwords, mismatched WProofreader and db-manager
 versions, or slow MySQL initialization. Fix the cause and run
 `docker compose up -d` again.
 
-If the server reports `License is absent`, correct `LICENSE_TICKET_ID` and run:
+If the server reports `License is absent`, check `WPR_LICENSE` or `LICENSE_TICKET_ID`
+in `.env`. An activated license must match the release and be valid for the
+current license term. To use a License ID instead, leave `WPR_LICENSE` empty.
+After updating `.env`, run:
 
 ```bash
 docker compose up -d appserver
 docker compose logs appserver
 ```
 
-License activation requires outbound access to the WebSpellChecker license
-server. See the proxy settings in the [main guide](../../README.md) when outbound
+Only activation with a License ID requires outbound access to the
+WebSpellChecker license server. See the proxy settings in the [main guide](../../README.md) when outbound
 traffic must use a proxy.

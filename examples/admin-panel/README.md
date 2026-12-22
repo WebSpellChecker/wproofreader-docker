@@ -62,7 +62,7 @@ Make sure the host has:
 
 - Docker Engine 24 or newer with the Compose plugin. Check with
   `docker compose version`.
-- A valid WProofreader license ticket.
+- An [activated license](../../README.md#activated-license) (recommended) or a License ID.
 - Enough memory for WProofreader Server. See the
   [hardware requirements](https://docs.wproofreader.com/deployment/installation-requirements/hardware-requirements).
 - Free ports `8080` and `8081` on the loopback interface, unless you plan to
@@ -88,15 +88,20 @@ Run all commands in this guide from the `examples/admin-panel` directory.
    `.env`. Keep this value safe and stable. Changing it later invalidates active
    sessions and existing invitation links.
 
-3. Open `.env` and set the required values:
+3. Set the license and database passwords in `.env`.
 
    | Variable | Purpose |
    | --- | --- |
-   | `LICENSE_TICKET_ID` | Activates WProofreader Server. |
+   | `WPR_LICENSE` | Activated license for this release (recommended). |
+   | `LICENSE_TICKET_ID` | License ID for activation on startup. |
    | `MYSQL_ROOT_PASSWORD` | MySQL administrative password. |
    | `ADMIN_PANEL_DB_PASSWORD` | Password Admin-panel uses for `admin_panel_db`. |
    | `SERVICE_DB_PASSWORD` | Password Admin-panel uses for `cloud_service`. |
    | `APPSERVER_DB_PASSWORD` | Password WProofreader Server uses for `cloud_service`. |
+
+   Set `WPR_LICENSE` or `LICENSE_TICKET_ID`. If both are set, `WPR_LICENSE`
+   takes precedence. With `WPR_LICENSE`, set `WPROOFREADER_VERSION` to the release
+   the license was issued for.
 
    Choose strong, unique database passwords before the first start. MySQL uses
    these values when it creates the data volume and does not automatically
@@ -188,8 +193,8 @@ curl 'http://localhost:8080/wscservice/api?cmd=status'
 ```
 
 A successful response confirms that WProofreader Server is reachable and
-licensed. A `503` response with `License is absent` means the license ticket
-was not accepted; see [Troubleshooting](#troubleshooting). You can also review
+licensed. A `503` response with `License is absent` means the server has no
+valid license. See [Troubleshooting](#troubleshooting). You can also review
 the container state with `docker compose ps --all` and its logs with
 `docker compose logs appserver`.
 
@@ -247,7 +252,9 @@ Confirm that `backup.sql` exists and is not empty before continuing.
 
 Then:
 
-1. Update `WPROOFREADER_VERSION` or `ADMIN_PANEL_VERSION` in `.env`.
+1. Update `WPROOFREADER_VERSION` or `ADMIN_PANEL_VERSION` in `.env`. If you use an
+   activated license and change `WPROOFREADER_VERSION`, get a new one for the new
+   release and update `WPR_LICENSE` as well.
 2. Download the new images and recreate the services:
 
    ```bash
@@ -361,10 +368,9 @@ through your normal database administration tooling.
 
 ### WProofreader Server rejects requests with "License is absent"
 
-The most common cause is a missing or invalid `LICENSE_TICKET_ID`.
-
-An empty value is caught before anything starts: `docker compose up` stops
-with `required variable LICENSE_TICKET_ID is missing a value`.
+Check `WPR_LICENSE` or `LICENSE_TICKET_ID` in `.env`. If you use an
+activated license, check that it matches the release and has not expired.
+To use a License ID instead, leave `WPR_LICENSE` empty.
 
 An invalid value is not caught at startup. WProofreader Server keeps running
 without a license and the `appserver` container reports `healthy`, because the
@@ -384,7 +390,7 @@ curl 'http://localhost:8080/wscservice/api?cmd=status'
 }
 ```
 
-The logs show the activation failure itself:
+If you use a License ID, check the logs for activation errors.
 
 ```bash
 docker compose logs appserver | grep -i 'license'
@@ -395,14 +401,14 @@ Error. The License Ticket ID 'XXXX' that you have entered is incorrect or invali
 License is absent. The license activation is required.
 ```
 
-Correct `LICENSE_TICKET_ID` in `.env` and recreate the container:
+Correct `WPR_LICENSE` or `LICENSE_TICKET_ID` in `.env` and recreate the container:
 
 ```bash
 docker compose up -d appserver
 ```
 
-Activation contacts the WebSpellChecker license server, so the container needs
-outbound internet access. If traffic must go through a proxy, see the proxy
+Only activation with a License ID requires outbound access to the
+WebSpellChecker license server. If traffic must go through a proxy, see the proxy
 settings in the [main guide](../../README.md).
 
 ### db-manager exits with code 1
